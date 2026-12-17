@@ -26,7 +26,7 @@ class TestCrossRefDOIRreport(TestCase):
             title="Test article two",
             stage=sm_models.STAGE_PUBLISHED,
         )
-        self.identifier_one, _ = id_models.Identifier.objects.get_or_create(
+        self.identifier_two, _ = id_models.Identifier.objects.get_or_create(
             article=self.article_two,
             id_type="doi",
             identifier="10.0002/test"
@@ -37,7 +37,10 @@ class TestCrossRefDOIRreport(TestCase):
         # Prepare
         file_like = StringIO()
         # Expect
-        expected = 'DOI\tURL\n10.0001/test\thttp://localhost/TST/article/id/1/\n'
+        expected = (
+            'DOI\tURL\n'
+            f'10.0001/test\thttp://localhost/TST/article/id/{self.article_one.pk}/\n'
+        )
         # Do
         logic.write_doi_tsv_report(file_like, journal=self.journal_one)
         file_like.seek(0)
@@ -51,7 +54,11 @@ class TestCrossRefDOIRreport(TestCase):
         # Prepare
         file_like = StringIO()
         # Expect
-        expected = 'DOI\tURL\n10.0001/test\thttp://localhost/TST/article/id/3/\n10.0002/test\thttp://localhost/TSA/article/id/4/\n'
+        expected = (
+            'DOI\tURL\n'
+            f'10.0001/test\thttp://localhost/TST/article/id/{self.article_one.pk}/\n'
+            f'10.0002/test\thttp://localhost/TSA/article/id/{self.article_two.pk}/\n'
+        )
         # Do
         logic.write_doi_tsv_report(file_like)
         file_like.seek(0)
