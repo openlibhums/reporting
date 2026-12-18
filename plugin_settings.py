@@ -4,7 +4,7 @@ from utils import plugins
 PLUGIN_NAME = 'reporting'
 DESCRIPTION = 'This is a plugin for reporting on articles in Janeway.'
 AUTHOR = 'Open Library of Humanities'
-VERSION = '1.2.1'
+VERSION = '1.5.0'
 SHORT_NAME = 'reporting'
 DISPLAY_NAME = 'reporting'
 MANAGER_URL = 'reporting_index'
