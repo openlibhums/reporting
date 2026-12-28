@@ -165,13 +165,23 @@ def get_articles(journal, start_date, end_date):
         count=Func(F('id'), function="Count")
     ).order_by("count").values("count")
 
+    xml_downloads = mm.ArticleAccess.objects.filter(
+        article=OuterRef("id"),
+        accessed__gte=start_date,
+        accessed__lte=end_date,
+        galley_type="xml",
+        type="download",
+    ).order_by().annotate(
+        count=Func(F('id'), function="Count")
+    ).order_by("count").values("count")
+
     other_downloads = mm.ArticleAccess.objects.filter(
         article=OuterRef("id"),
         accessed__gte=start_date,
         accessed__lte=end_date,
         type="download",
     ).exclude(
-        galley_type__in={"pdf"},
+        galley_type__in={"pdf", "xml"},
     ).order_by().annotate(
         count=Func(F('id'), function="Count")
     ).order_by("count").values("count")
@@ -181,6 +191,7 @@ def get_articles(journal, start_date, end_date):
         html_views=Subquery(html_views, output_field=IntegerField()),
         pdf_views=Subquery(pdf_views, output_field=IntegerField()),
         pdf_downloads=Subquery(pdf_downloads, output_field=IntegerField()),
+        xml_downloads=Subquery(xml_downloads, output_field=IntegerField()),
         other_downloads=Subquery(other_downloads, output_field=IntegerField()),
     )
 
@@ -307,6 +318,7 @@ def export_article_csv(articles, journal):
         'HTML Views',
         'PDF Views',
         'PDF Downloads',
+        'XML Downloads',
         'Other Downloads',
     ]
 
@@ -322,6 +334,7 @@ def export_article_csv(articles, journal):
         article.html_views,
         article.pdf_views,
         article.pdf_downloads,
+        article.xml_downloads,
         article.other_downloads,
     ) for article in articles)
 
